@@ -14,13 +14,23 @@ kotlin {
         namespace = "com.zqlq.network"
     }
 
+    // JVM 目标：Windows 上验证 commonMain 的跨平台纯度
+    jvm()
+
     sourceSets {
         commonMain.dependencies {
-            api(libs.bundles.ktor)
+            // 引擎由各平台提供，commonMain 只用跨平台的 core / 插件
+            api(libs.ktor.client.core)
+            api(libs.ktor.client.content.negotiation)
+            api(libs.ktor.serialization.kotlinx.json)
+            api(libs.ktor.client.logging)
             api(projects.libs.common)
         }
         androidMain.dependencies {
-            api(libs.ktor.client.android)
+            implementation(libs.ktor.client.android)
+        }
+        jvmMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
         }
     }
 }

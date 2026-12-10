@@ -28,7 +28,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "ComposeWan"
 
-include(":app")
+include(":composeApp")
+include(":androidApp")
 include(":libs:common")
 include(":libs:compose")
 include(":libs:network")

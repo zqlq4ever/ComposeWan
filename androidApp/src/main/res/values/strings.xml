@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- androidApp 薄壳自用：Manifest 的 android:label。
+         应用内文案已迁到 composeApp 的 composeResources。 -->
+    <string name="app_name">ComposeWan</string>
+</resources>

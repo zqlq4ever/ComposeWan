@@ -2,9 +2,9 @@
 
 # ComposeWan
 
-基于 Kotlin 与 Jetpack Compose 的 [玩 Android](https://www.wanandroid.com/) 客户端
+基于 Kotlin Multiplatform + Compose Multiplatform 的 [玩 Android](https://www.wanandroid.com/) 客户端（Android / Desktop 双端）
 
-用于学习 Compose、Navigation 3、Koin 与 Ktor 的开源练习项目。架构参考 [CoolMallKotlin](https://github.com/Joker-x-dev/CoolMallKotlin)。
+用于学习 Compose Multiplatform、Navigation 3、Koin 与 Ktor 的开源练习项目。全部界面与业务逻辑位于 `composeApp/commonMain`，Android 与 Desktop 共用一套代码。架构参考 [CoolMallKotlin](https://github.com/Joker-x-dev/CoolMallKotlin)。
 
 简体中文 | [English](README.en.md)
 
@@ -12,9 +12,10 @@
 
 <img src="screenshots/QRCode_1400.png" width="180" alt="下载二维码"/>
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF?logo=kotlin)](https://kotlinlang.org/)
-[![Compose](https://img.shields.io/badge/Compose_BOM-2026.08-4285F4?logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
-[![AGP](https://img.shields.io/badge/AGP-9.3.1-3DDC84?logo=android)](https://developer.android.com/build)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin)](https://kotlinlang.org/)
+[![Compose Multiplatform](https://img.shields.io/badge/CMP-1.13.0-4285F4?logo=jetpackcompose)](https://www.jetbrains.com/lp/compose-multiplatform/)
+[![AGP](https://img.shields.io/badge/AGP-9.5.3-3DDC84?logo=android)](https://developer.android.com/build)
+[![Gradle](https://img.shields.io/badge/Gradle-9.9.0-02303A?logo=gradle)](https://gradle.org/)
 [![minSdk](https://img.shields.io/badge/minSdk-24-green)](https://developer.android.com/google/play/requirements/target-sdk)
 
 </div>
@@ -28,7 +29,7 @@
 - **登录 / 注册**：玩 Android 账号登录，Cookie 持久化
 - **我的**：用户信息、收藏列表、关于、设置入口
 - **设置**：中英语言切换、浅色 / 深色 / 跟随系统、紫色 / 蓝色 / 绿色 / 橙色换肤、账号管理
-- **文章详情**：内置 WebView 打开链接
+- **文章详情**：Android 内置 WebView；Desktop 用系统默认浏览器打开
 
 ## 截图
 
@@ -71,16 +72,16 @@
 
 | 类别 | 方案 | 版本 |
 | --- | --- | --- |
-| 语言 / 构建 | Kotlin、AGP、Gradle、Java 21 | Kotlin 2.4.10、AGP 9.3.1、Gradle 9.6.1 |
-| UI | Jetpack Compose Material3、Navigation 3 | Compose BOM 2026.08.00、Nav3 1.1.1 |
+| 语言 / 构建 | Kotlin Multiplatform、AGP、Gradle、Java 21 | Kotlin 2.5.0、AGP 9.5.3、Gradle 9.9.0 |
+| UI | Compose Multiplatform Material3、Navigation 3 | CMP 1.13.0、Nav3 runtime 1.2.2 / ui 1.2.0 (JetBrains) |
 | 架构 | MVI（UiState / Intent / Event）+ UseCase | — |
-| 依赖注入 | Koin | 4.2.2 |
-| 网络 | Ktor Client + Kotlinx Serialization | Ktor 3.5.2 |
-| 图片 | Coil 3 | 3.5.0 |
-| 存储 | MMKV（Cookie、主题、语言偏好） | 2.4.1 |
-| 其他 | Timber、Toaster、Coroutines | — |
+| 依赖注入 | Koin（KMP 版） | 4.2.2 |
+| 网络 | Ktor Client + Kotlinx Serialization | Ktor 3.6.2（Android / JVM-OkHttp 双引擎） |
+| 图片 | Coil 3（coil-network-ktor3） | 3.7.0 |
+| 存储 | KeyValueStore 抽象：Android MMKV / Desktop Properties | MMKV 2.4.3 |
+| 资源 | compose-resources（values / values-en 文案） | — |
 
-SDK：`minSdk 24`、`targetSdk 36`、`compileSdk 37`。
+SDK：`minSdk 24`、`targetSdk 36`、`compileSdk 37.1`（Compose 1.13 要求 API 37.1+）。
 
 ## 架构
 
@@ -112,11 +113,15 @@ SDK：`minSdk 24`、`targetSdk 36`、`compileSdk 37`。
 
 ```
 ComposeWan
-├── app                 # 应用入口、页面、ViewModel、导航
-├── libs
-│   ├── common          # 数据模型、MMKV、Toast、日志、用户会话
-│   ├── compose         # 主题、通用 Compose 组件
-│   └── network         # Ktor 封装、WanRepository（KMP commonMain）
+├── composeApp/         # KMP + CMP 共享 UI（android / jvm 两个 target）
+│   ├── commonMain      # 全部页面、ViewModel、UseCase、DI、导航、composeResources 文案
+│   ├── androidMain     # MainActivity + WebView / Locale / 渐变的平台实现
+│   └── jvmMain         # Desktop 入口 Main.kt + 系统浏览器兜底
+├── androidApp/         # Android 薄壳：Manifest、Application、启动图标、主题
+├── libs/
+│   ├── common/         # KMP：数据模型、KeyValueStore、日志、偏好、用户会话
+│   ├── compose/        # KMP：主题、通用组件、ToastManager
+│   └── network/        # KMP：Ktor 封装、WanRepository、跨平台 Cookie 存储
 └── gradle/libs.versions.toml
 ```
 
@@ -124,7 +129,8 @@ ComposeWan
 
 - Android Studio Otter 或更新版本（需支持 AGP 9）
 - JDK 21
-- Android SDK 37
+- Android SDK 37.1+（Compose 1.13 要求）
+- Desktop 端无需额外工具，Windows / macOS / Linux 均可直接运行
 
 ## 运行
 
@@ -133,11 +139,27 @@ git clone https://github.com/zqlq4ever/ComposeWan.git
 cd ComposeWan
 ```
 
-用 Android Studio 打开工程，同步 Gradle 后运行 `app`。命令行：
+Android：用 Android Studio 打开工程，同步 Gradle 后运行 `androidApp`，或命令行：
 
 ```bash
-./gradlew :app:installDebug
+./gradlew :androidApp:installDebug
 ```
+
+Desktop（Windows / macOS / Linux）：
+
+```bash
+./gradlew :composeApp:runDesktop
+```
+
+### Windows 产物
+
+| 产物 | 命令 | 输出位置 |
+| --- | --- | --- |
+| MSI 安装包 + EXE 安装程序 | `./gradlew :composeApp:packageDistributionForCurrentOS` | `composeApp/build/compose/binaries/main/{msi,exe}/ComposeWan-1.0.0.*` |
+| 免安装目录（内含精简 JRE，双击 `ComposeWan.exe` 即可运行） | `./gradlew :composeApp:createDistributable` | `composeApp/build/compose/binaries/main/app/ComposeWan/` |
+| 单文件 Uber Jar（`java -jar` 运行，需本机 JDK） | `./gradlew :composeApp:packageUberJarForCurrentOS` | `composeApp/build/compose/jars/ComposeWan-windows-x64-1.0.0.jar` |
+
+打包配置位于 `composeApp/build.gradle.kts` 的 `compose.desktop.application.nativeDistributions`（`packageName` / `packageVersion` / `windows`）。MSI / EXE 由 JDK 21 自带的 `jpackage` 生成，**依赖 WiX Toolset 3.x**：CMP 插件首次会从 GitHub 下载 `wix311-binaries.zip` 缓存到 `$GRADLE_USER_HOME/compose-jb/wix311.zip`。若该下载被网络拦截，可手动从 [WiX 官方 release](https://github.com/wixtoolset/wix3/releases/download/wix3112rtm/wix311-binaries.zip) 下载后放到上述路径（本机为 `D:/Develop/GradleConfig/compose-jb/wix311.zip`），或设置环境变量 `WIX_PATH` 指向解压后的 WiX 目录，插件即跳过下载。`createDistributable` 与 `packageUberJarForCurrentOS` 不需要 WiX。
 
 Windows 使用 `gradlew.bat`。
 
@@ -149,7 +171,7 @@ Windows 使用 `gradlew.bat`。
 https://www.wanandroid.com/
 ```
 
-登录态通过 Cookie 维持，由 `MmkvCookiesStorage` 写入 MMKV。
+登录态通过 Cookie 维持，由跨平台 `PersistentCookiesStorage` 写入 `KeyValueStore`（Android → MMKV，Desktop → properties 文件）。
 
 ## 致谢
 

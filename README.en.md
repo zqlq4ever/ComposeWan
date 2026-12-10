@@ -2,9 +2,9 @@
 
 # ComposeWan
 
-A [WanAndroid](https://www.wanandroid.com/) client built with Kotlin and Jetpack Compose
+A [WanAndroid](https://www.wanandroid.com/) client built with Kotlin Multiplatform + Compose Multiplatform (Android / Desktop)
 
-An open-source learning project for Compose, Navigation 3, Koin, and Ktor. Architecture inspired by [CoolMallKotlin](https://github.com/Joker-x-dev/CoolMallKotlin).
+An open-source learning project for Compose Multiplatform, Navigation 3, Koin, and Ktor. All UI and business logic live in `composeApp/commonMain`, shared by Android and Desktop. Architecture inspired by [CoolMallKotlin](https://github.com/Joker-x-dev/CoolMallKotlin).
 
 [简体中文](README.md) | English
 
@@ -12,9 +12,10 @@ An open-source learning project for Compose, Navigation 3, Koin, and Ktor. Archi
 
 <img src="screenshots/QRCode_1400.png" width="180" alt="Download QR code"/>
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF?logo=kotlin)](https://kotlinlang.org/)
-[![Compose](https://img.shields.io/badge/Compose_BOM-2026.08-4285F4?logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
-[![AGP](https://img.shields.io/badge/AGP-9.3.1-3DDC84?logo=android)](https://developer.android.com/build)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin)](https://kotlinlang.org/)
+[![Compose Multiplatform](https://img.shields.io/badge/CMP-1.13.0-4285F4?logo=jetpackcompose)](https://www.jetbrains.com/lp/compose-multiplatform/)
+[![AGP](https://img.shields.io/badge/AGP-9.5.3-3DDC84?logo=android)](https://developer.android.com/build)
+[![Gradle](https://img.shields.io/badge/Gradle-9.9.0-02303A?logo=gradle)](https://gradle.org/)
 [![minSdk](https://img.shields.io/badge/minSdk-24-green)](https://developer.android.com/google/play/requirements/target-sdk)
 
 </div>
@@ -71,16 +72,16 @@ An open-source learning project for Compose, Navigation 3, Koin, and Ktor. Archi
 
 | Category | Choice | Version |
 | --- | --- | --- |
-| Language / Build | Kotlin, AGP, Gradle, Java 21 | Kotlin 2.4.10, AGP 9.3.1, Gradle 9.6.1 |
-| UI | Jetpack Compose Material3, Navigation 3 | Compose BOM 2026.08.00, Nav3 1.1.1 |
+| Language / Build | Kotlin Multiplatform, AGP, Gradle, Java 21 | Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.0 |
+| UI | Compose Multiplatform Material3, Navigation 3 | CMP 1.13.0, Nav3 runtime 1.2.2 / ui 1.2.0 (JetBrains) |
 | Architecture | MVI (UiState / Intent / Event) + UseCase | — |
-| DI | Koin | 4.2.2 |
-| Network | Ktor Client + Kotlinx Serialization | Ktor 3.5.2 |
-| Image | Coil 3 | 3.5.0 |
-| Storage | MMKV (cookies, theme, locale prefs) | 2.4.1 |
-| Others | Timber, Toaster, Coroutines | — |
+| DI | Koin (KMP artifacts) | 4.2.2 |
+| Network | Ktor Client + Kotlinx Serialization | Ktor 3.6.2 (Android / JVM-OkHttp engines) |
+| Image | Coil 3 (coil-network-ktor3) | 3.7.0 |
+| Storage | KeyValueStore abstraction: Android MMKV / Desktop Properties | MMKV 2.4.3 |
+| Resources | compose-resources (values / values-en strings) | — |
 
-SDK: `minSdk 24`, `targetSdk 36`, `compileSdk 37`.
+SDK: `minSdk 24`, `targetSdk 36`, `compileSdk 37.1` (required by Compose 1.13).
 
 ## Architecture
 
@@ -112,11 +113,15 @@ Each feature is layered as **Screen → ViewModel → UseCase → Repository**:
 
 ```
 ComposeWan
-├── app                 # App entry, screens, ViewModels, navigation
-├── libs
-│   ├── common          # Data models, MMKV, toast, logging, user session
-│   ├── compose         # Theme and shared Compose components
-│   └── network         # Ktor wrapper, WanRepository (KMP commonMain)
+├── composeApp/         # KMP + CMP shared UI (android / jvm targets)
+│   ├── commonMain      # Screens, ViewModels, UseCases, DI, navigation, composeResources
+│   ├── androidMain     # MainActivity + WebView / Locale / gradient platform impls
+│   └── jvmMain         # Desktop Main.kt + system-browser fallback
+├── androidApp/         # Thin Android shell: Manifest, Application, launcher icons, theme
+├── libs/
+│   ├── common/         # KMP: models, KeyValueStore, logging, prefs, user session
+│   ├── compose/        # KMP: theme, shared components, ToastManager
+│   └── network/        # KMP: Ktor wrapper, WanRepository, cross-platform cookie storage
 └── gradle/libs.versions.toml
 ```
 
@@ -124,7 +129,8 @@ ComposeWan
 
 - Android Studio Otter or newer (AGP 9 support required)
 - JDK 21
-- Android SDK 37
+- Android SDK 37.1+ (required by Compose 1.13)
+- Desktop needs no extra tooling; runs on Windows / macOS / Linux
 
 ## Run
 
@@ -133,11 +139,27 @@ git clone https://github.com/zqlq4ever/ComposeWan.git
 cd ComposeWan
 ```
 
-Open the project in Android Studio, sync Gradle, then run `app`. From the command line:
+Android: open the project in Android Studio, sync Gradle, then run `androidApp`, or from the command line:
 
 ```bash
-./gradlew :app:installDebug
+./gradlew :androidApp:installDebug
 ```
+
+Desktop (Windows / macOS / Linux):
+
+```bash
+./gradlew :composeApp:runDesktop
+```
+
+### Windows artifacts
+
+| Artifact | Command | Output |
+| --- | --- | --- |
+| MSI installer + EXE installer | `./gradlew :composeApp:packageDistributionForCurrentOS` | `composeApp/build/compose/binaries/main/{msi,exe}/ComposeWan-1.0.0.*` |
+| Portable app dir (bundled JRE, launch `ComposeWan.exe` directly) | `./gradlew :composeApp:createDistributable` | `composeApp/build/compose/binaries/main/app/ComposeWan/` |
+| Single Uber Jar (`java -jar`, requires a local JDK) | `./gradlew :composeApp:packageUberJarForCurrentOS` | `composeApp/build/compose/jars/ComposeWan-windows-x64-1.0.0.jar` |
+
+Packaging settings live in `compose.desktop.application.nativeDistributions` in `composeApp/build.gradle.kts` (`packageName` / `packageVersion` / `windows`). MSI / EXE are produced by the `jpackage` shipped with JDK 21 and **require WiX Toolset 3.x**: the CMP plugin downloads `wix311-binaries.zip` from GitHub into `$GRADLE_USER_HOME/compose-jb/wix311.zip` on first run. If that download is blocked, fetch the [official WiX release](https://github.com/wixtoolset/wix3/releases/download/wix3112rtm/wix311-binaries.zip) manually and place it at that path (on this machine: `D:/Develop/GradleConfig/compose-jb/wix311.zip`), or set the `WIX_PATH` environment variable to an extracted WiX directory; the plugin then skips downloading. `createDistributable` and `packageUberJarForCurrentOS` do not need WiX.
 
 On Windows, use `gradlew.bat`.
 
@@ -149,7 +171,7 @@ Data comes from the [WanAndroid open API](https://www.wanandroid.com/blog/show/2
 https://www.wanandroid.com/
 ```
 
-Login state is kept via cookies, stored in MMKV by `MmkvCookiesStorage`.
+Login state is kept via cookies, stored through `PersistentCookiesStorage` into `KeyValueStore` (Android → MMKV, Desktop → properties file).
 
 ## Acknowledgments
 
