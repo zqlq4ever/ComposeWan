@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
@@ -41,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zqlq.compose.utils.rememberSyncedTextFieldState
 import com.zqlq.composewan.R
 import com.zqlq.composewan.data.model.ArticleItem
 import com.zqlq.composewan.ui.search.viewmodel.SearchViewModel
@@ -122,6 +124,8 @@ private fun SearchTopBar(
     onClear: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val queryState = rememberSyncedTextFieldState(searchQuery, onQueryChange)
+
     TopAppBar(
         colors =
             TopAppBarDefaults.topAppBarColors(
@@ -153,8 +157,7 @@ private fun SearchTopBar(
                 )
 
                 BasicTextField(
-                    value = searchQuery,
-                    onValueChange = onQueryChange,
+                    state = queryState,
                     modifier =
                         Modifier
                             .weight(1f)
@@ -164,9 +167,9 @@ private fun SearchTopBar(
                             color = MaterialTheme.colorScheme.onSurface,
                         ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    singleLine = true,
-                    decorationBox = { innerTextField ->
-                        if (searchQuery.isEmpty()) {
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    decorator = { innerTextField ->
+                        if (queryState.text.isEmpty()) {
                             Text(
                                 text = stringResource(R.string.search_hint),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -177,7 +180,7 @@ private fun SearchTopBar(
                     },
                 )
 
-                if (searchQuery.isNotEmpty()) {
+                if (queryState.text.isNotEmpty()) {
                     IconButton(
                         onClick = onClear,
                         modifier = Modifier.size(20.dp),

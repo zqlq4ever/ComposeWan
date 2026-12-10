@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.zqlq.compose"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         minSdk = 24

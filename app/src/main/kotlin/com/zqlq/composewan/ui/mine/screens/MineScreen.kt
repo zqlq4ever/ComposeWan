@@ -405,7 +405,7 @@ private fun AvatarPreview(
         var offsetY by remember { mutableFloatStateOf(0f) }
 
         // 变换状态
-        val transformState = rememberTransformableState { zoomChange, offsetChange, rotationChange ->
+        val transformState = rememberTransformableState { _, zoomChange, offsetChange, _ ->
             scale = (scale * zoomChange).coerceIn(1f, 4f) // 限制缩放范围 1-4倍
             offsetX += offsetChange.x
             offsetY += offsetChange.y

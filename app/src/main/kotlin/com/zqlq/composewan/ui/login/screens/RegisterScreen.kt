@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Visibility
@@ -22,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -38,11 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zqlq.common.utils.toast.ToastUtils
+import com.zqlq.compose.utils.rememberSyncedTextFieldState
 import com.zqlq.composewan.R
 import com.zqlq.composewan.ui.login.viewmodel.RegisterViewModel
 import com.zqlq.composewan.ui.login.viewmodel.contract.RegisterEvent
@@ -67,6 +68,15 @@ fun RegisterScreen(
     // 密码可见性状态
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
+    // 密码输入框状态
+    val passwordState =
+        rememberSyncedTextFieldState(state.password) {
+            viewModel.handleIntent(RegisterIntent.UpdatePassword(it))
+        }
+    val confirmPasswordState =
+        rememberSyncedTextFieldState(state.confirmPassword) {
+            viewModel.handleIntent(RegisterIntent.UpdateConfirmPassword(it))
+        }
 
     // 系统返回键处理
     BackHandler {
@@ -159,17 +169,19 @@ fun RegisterScreen(
                 )
 
                 // 密码输入框
-                TextField(
-                    value = state.password,
-                    onValueChange = { viewModel.handleIntent(RegisterIntent.UpdatePassword(it)) },
+                SecureTextField(
+                    state = passwordState,
                     placeholder = { Text(stringResource(R.string.please_input_password)) },
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .padding(bottom = 24.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true,
+                    textObfuscationMode =
+                        if (passwordVisible) {
+                            TextObfuscationMode.Visible
+                        } else {
+                            TextObfuscationMode.Hidden
+                        },
                     colors =
                         TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent,
@@ -205,17 +217,19 @@ fun RegisterScreen(
                 )
 
                 // 密码确认输入框
-                TextField(
-                    value = state.confirmPassword,
-                    onValueChange = { viewModel.handleIntent(RegisterIntent.UpdateConfirmPassword(it)) },
+                SecureTextField(
+                    state = confirmPasswordState,
                     placeholder = { Text(stringResource(R.string.please_confirm_password)) },
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .padding(bottom = 32.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true,
+                    textObfuscationMode =
+                        if (confirmPasswordVisible) {
+                            TextObfuscationMode.Visible
+                        } else {
+                            TextObfuscationMode.Hidden
+                        },
                     colors =
                         TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent,

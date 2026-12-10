@@ -67,7 +67,7 @@ fun AccountSettingsScreen(
                 }
 
                 SettingsEvent.LogoutSuccess -> {
-                    Unit
+                    // 登录态已清空，页面跳转由 NavigateToLogin 事件负责
                 }
 
                 is SettingsEvent.ShowMessageRes -> {

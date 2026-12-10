@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.zqlq.composewan"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.zqlq.composewan"

@@ -50,3 +50,5 @@ Thumbs.db
 # ==================== Secrets ====================
 secrets.properties
 apikey.properties
+.workbuddy
+.qoder
