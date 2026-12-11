@@ -17,7 +17,7 @@ import java.util.Locale
  * JVM / Desktop 入口，Windows 上可直接运行。
  *
  * 启动顺序与 Android 的 Application.onCreate 对齐：日志 → 语言 → 网络 → Koin → 窗口。
- * KV 走 libs:common 的 PropertiesKeyValueStore（~/.composewan/prefs.properties），网络引擎走 CIO。
+ * KV 走 libs:common 的 SettingsKeyValueStore（no-arg 工厂，JVM 用 Preferences 后端），网络引擎走 OkHttp。
  */
 fun main() {
     LogUtils.init(true)

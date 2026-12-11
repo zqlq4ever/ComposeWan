@@ -1,6 +1,7 @@
 package com.zqlq.network
 
 import com.zqlq.common.utils.storage.defaultKeyValueStore
+import com.zqlq.network.PersistentCookiesStorage.Companion.KEY_COOKIES
 import io.ktor.client.plugins.cookies.CookiesStorage
 import io.ktor.http.Cookie
 import io.ktor.http.Url
@@ -13,8 +14,8 @@ import kotlinx.serialization.json.Json
 /**
  * 将玩 Android 登录 Cookie 持久化到跨平台 KV 存储。
  *
- * 位于 commonMain：Android 走 MMKV、JVM/Desktop 走 Properties，
- * 存储 Key（[KEY_COOKIES]）与序列化格式保持不变，老用户登录态不丢失。
+ * 位于 commonMain：通过跨平台 KV 存储持久化，
+ * 存储 Key（[KEY_COOKIES]）与 StoredCookie 序列化格式保持不变。
  */
 class PersistentCookiesStorage : CookiesStorage {
     private val mutex = Mutex()

@@ -2,7 +2,6 @@ package com.zqlq.composewan
 
 import android.app.Application
 import com.zqlq.common.utils.log.LogUtils
-import com.zqlq.common.utils.storage.MmkvKeyValueStore
 import com.zqlq.composewan.app.BuildConfig
 import com.zqlq.composewan.di.appModules
 import com.zqlq.composewan.ui.settings.LocaleHelper
@@ -21,7 +20,6 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         initLog()
-        initMMKV()
         LocaleHelper.applyFromPreferences()
         initNetwork()
         initKoin()
@@ -30,11 +28,6 @@ class App : Application() {
     /** 初始化 Log 框架 */
     private fun initLog() {
         LogUtils.init(BuildConfig.DEBUG)
-    }
-
-    /** 初始化 MMKV 框架 */
-    private fun initMMKV() {
-        MmkvKeyValueStore.init(this)
     }
 
     /** 初始化玩 Android 网络客户端（Cookie 依赖跨平台 KV 存储）。 */

@@ -22,11 +22,11 @@ kotlin {
         commonMain.dependencies {
             api(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.serialization.json)
+            // 跨平台 KV 存储：no-arg 模块提供 Settings() 工厂，两端共用一份实现
+            implementation(libs.multiplatform.settings.no.arg)
         }
         androidMain.dependencies {
             api(libs.kotlinx.coroutines.android)
-            // MMKV 只在实现内部使用，不再作为公共 API 暴露
-            implementation(libs.tencent.mmkv)
         }
     }
 }

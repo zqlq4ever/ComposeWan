@@ -48,7 +48,7 @@ enum class ThemeSkin(
     }
 }
 
-/** 应用偏好：语言、主题模式、主色换肤，通过 [defaultKeyValueStore] 持久化（Android 端即 MMKV）。 */
+/** 应用偏好：语言、主题模式、主色换肤，通过 [defaultKeyValueStore] 持久化（底层 multiplatform-settings）。 */
 object AppPreferences {
     private const val KEY_LANGUAGE = "app_language"
     private const val KEY_THEME_MODE = "app_theme_mode"
