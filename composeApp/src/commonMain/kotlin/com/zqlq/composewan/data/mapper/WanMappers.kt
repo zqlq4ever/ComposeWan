@@ -36,6 +36,10 @@ fun ApiArticle.toUi(forceCollected: Boolean = false): ArticleItem {
         chapterName = chapterName.orEmpty(),
         isCollect = forceCollected || collect,
         originId = originId,
+        shareUserId = userId,
+        shareUser = shareUser.orEmpty(),
+        audit = audit,
+        selfVisible = selfVisible,
     )
 }
 

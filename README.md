@@ -27,9 +27,18 @@
 - **体系**：知识体系分类，进入子分类浏览文章
 - **搜索**：关键词搜索文章
 - **登录 / 注册**：玩 Android 账号登录，Cookie 持久化
-- **我的**：用户信息、收藏列表、关于、设置入口
+- **我的**：用户信息、积分卡片（积分 / 等级 / 排名）、消息中心未读红点、我的分享、收藏列表、关于、设置入口
 - **设置**：中英语言切换、浅色 / 深色 / 跟随系统、紫色 / 蓝色 / 绿色 / 橙色换肤、账号管理
 - **文章详情**：Android 内置 WebView；Desktop 用系统默认浏览器打开
+- **发现**：项目 / 最新项目 / 问答 / 公众号 / 教程 / 广场 / 置顶文章 / 热门板块（通用文章流，支持分类 Tab、下拉刷新、加载更多、收藏）
+- **积分中心**：积分排行榜、个人积分明细（分页）
+- **消息中心**：已读 / 未读消息列表，未读数红点角标（底栏与「我的」页共享）
+- **我的分享**：投稿（标题 + 链接表单校验）、删稿（二次确认）、分页列表、审核状态标签（已公开 / 审核中 / 仅自己可见）、下拉刷新
+- **分享人主页**：广场文章点击作者昵称进入，展示分享人积分 / 等级 / 排名 + 只读文章列表
+
+> 注意：玩 Android 的未读消息列表接口一旦访问就会把该用户全部消息标记为已读，因此红点数量只取自 `message/lg/count_unread/json`，且「未读」Tab 需用户主动切换才请求。
+>
+> 注意：`user/{id}/share_articles` 返回的 data 是 `{coinInfo, shareArticles:{分页}}`，而 `user/lg/private_articles` 的返回结构在不同客户端实现里不统一，已用宽松 Bean 兼容「直接分页对象」与「包装对象」两种形态。分享 / 投稿 / 删稿接口页码均从 **1** 开始。
 
 ## 截图
 
@@ -168,7 +177,7 @@ Windows 使用 `gradlew.bat`。
 数据来自 [玩 Android 开放 API](https://www.wanandroid.com/blog/show/2)，Base URL：
 
 ```
-https://www.wanandroid.com/
+https://wanandroid.com/
 ```
 
 登录态通过 Cookie 维持，由跨平台 `PersistentCookiesStorage` 写入 `KeyValueStore`（Android → MMKV，Desktop → properties 文件）。

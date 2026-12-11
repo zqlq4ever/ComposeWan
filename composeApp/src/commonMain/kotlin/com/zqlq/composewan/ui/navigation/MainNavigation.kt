@@ -1,9 +1,12 @@
 package com.zqlq.composewan.ui.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Home
@@ -22,20 +25,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.zqlq.composewan.ui.about.screens.AboutScreen
+import com.zqlq.composewan.ui.account.model.AccountSource
+import com.zqlq.composewan.ui.account.screens.AccountScreen
+import com.zqlq.composewan.ui.common.UnreadBadgeStore
+import com.zqlq.composewan.ui.components.UnreadBadge
+import com.zqlq.composewan.ui.feed.screens.ArticleFeedScreen
+import com.zqlq.composewan.ui.feed.screens.FeedHubScreen
 import com.zqlq.composewan.ui.collect.screens.CollectScreen
 import com.zqlq.composewan.ui.home.screens.HomeScreen
 import com.zqlq.composewan.ui.hot.screens.HotScreen
 import com.zqlq.composewan.ui.login.screens.LoginScreen
 import com.zqlq.composewan.ui.login.screens.RegisterScreen
 import com.zqlq.composewan.ui.mine.screens.MineScreen
+import com.zqlq.composewan.ui.publish.model.SharePageArgs
+import com.zqlq.composewan.ui.publish.model.SharePageMode
+import com.zqlq.composewan.ui.publish.screens.PublishScreen
 import com.zqlq.composewan.ui.search.screens.SearchScreen
 import com.zqlq.composewan.ui.settings.screens.AccountSettingsScreen
 import com.zqlq.composewan.ui.settings.screens.LanguageSettingsScreen
@@ -68,6 +82,7 @@ fun MainNavigation() {
     val topLevelBackStack = remember { TopLevelBackStack<NavKey>(HomeTab) }
     val currentKey = topLevelBackStack.backStack.lastOrNull()
     val showBottomBar = currentKey is TopLevelTab
+    val unreadCount by UnreadBadgeStore.count.collectAsStateWithLifecycle()
 
     val tabItems =
         listOf(
@@ -88,10 +103,22 @@ fun MainNavigation() {
                         val selected = item.key == topLevelBackStack.topLevelKey
                         NavigationBarItem(
                             icon = {
-                                Icon(
-                                    imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                    contentDescription = stringResource(item.labelResId),
-                                )
+                                Box {
+                                    Icon(
+                                        imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                        contentDescription = stringResource(item.labelResId),
+                                    )
+                                    // 未读消息红点挂在「我的」Tab 上，全局共享数值
+                                    if (item.key == MineTab && unreadCount > 0) {
+                                        UnreadBadge(
+                                            count = unreadCount,
+                                            modifier =
+                                                Modifier
+                                                    .align(androidx.compose.ui.Alignment.TopEnd)
+                                                    .offset(x = 10.dp, y = (-6).dp),
+                                        )
+                                    }
+                                }
                             },
                             label = { Text(stringResource(item.labelResId)) },
                             selected = selected,
@@ -129,6 +156,7 @@ fun MainNavigation() {
                             modifier = Modifier.statusBarsPadding(),
                             onNavigateToWebView = { url -> topLevelBackStack.add(WebViewKey(url)) },
                             onNavigateToSearch = { query -> topLevelBackStack.add(SearchKey(query)) },
+                            onNavigateToFeedHub = { topLevelBackStack.add(FeedHubKey) },
                         )
                     }
                     entry<SystemTab> {
@@ -146,6 +174,13 @@ fun MainNavigation() {
                             onCollectClick = { topLevelBackStack.add(CollectKey) },
                             onLoginClick = { topLevelBackStack.add(LoginKey) },
                             onSettingsClick = { topLevelBackStack.add(SettingsKey) },
+                            onCoinClick = { topLevelBackStack.add(AccountKey(AccountSource.COIN)) },
+                            onMessageClick = { topLevelBackStack.add(AccountKey(AccountSource.MESSAGE)) },
+                            onShareClick = {
+                                topLevelBackStack.add(
+                                    ShareKey(SharePageArgs(mode = SharePageMode.MY_SHARES)),
+                                )
+                            },
                         )
                     }
                     entry<SearchKey> { key ->
@@ -213,6 +248,45 @@ fun MainNavigation() {
                             onNavigateToWebView = { url -> topLevelBackStack.add(WebViewKey(url)) },
                             categoryName = key.categoryName,
                             children = key.children,
+                        )
+                    }
+                    entry<FeedHubKey> {
+                        FeedHubScreen(
+                            onBack = { topLevelBackStack.removeLast() },
+                            onOpenFeed = { source -> topLevelBackStack.add(ArticleFeedKey(source)) },
+                        )
+                    }
+                    entry<ArticleFeedKey> { key ->
+                        ArticleFeedScreen(
+                            source = key.source,
+                            onBack = { topLevelBackStack.removeLast() },
+                            onNavigateToWebView = { url -> topLevelBackStack.add(WebViewKey(url)) },
+                            onNavigateToUserShare = { userId, userName ->
+                                topLevelBackStack.add(
+                                    ShareKey(
+                                        SharePageArgs(
+                                            mode = SharePageMode.USER_SHARES,
+                                            userId = userId,
+                                            userName = userName,
+                                        ),
+                                    ),
+                                )
+                            },
+                        )
+                    }
+                    entry<AccountKey> { key ->
+                        AccountScreen(
+                            source = key.source,
+                            onBack = { topLevelBackStack.removeLast() },
+                            onNavigateToWebView = { url -> topLevelBackStack.add(WebViewKey(url)) },
+                        )
+                    }
+                    entry<ShareKey> { key ->
+                        PublishScreen(
+                            args = key.args,
+                            onBack = { topLevelBackStack.removeLast() },
+                            onNavigateToWebView = { url -> topLevelBackStack.add(WebViewKey(url)) },
+                            onNavigateToLogin = { topLevelBackStack.add(LoginKey) },
                         )
                     }
                 },

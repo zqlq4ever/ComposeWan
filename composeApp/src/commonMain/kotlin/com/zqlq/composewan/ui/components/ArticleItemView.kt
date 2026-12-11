@@ -1,6 +1,7 @@
 package com.zqlq.composewan.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,6 +45,7 @@ import com.zqlq.composewan.resources.Res
  * @param article 文章数据
  * @param onClick 点击回调
  * @param onCollectClick 收藏点击回调
+ * @param onAuthorClick 点击作者昵称（广场 feed 用它跳分享人主页；null 时作者不可点）
  * @param modifier 修饰符
  */
 @Composable
@@ -52,6 +54,7 @@ fun ArticleItemView(
     onClick: () -> Unit,
     onCollectClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onAuthorClick: (() -> Unit)? = null,
 ) {
     Card(
         modifier = modifier,
@@ -100,9 +103,21 @@ fun ArticleItemView(
                 Text(
                     text = article.author,
                     style = MaterialTheme.typography.bodyMedium,
+                    color =
+                        if (onAuthorClick != null) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            androidx.compose.ui.graphics.Color.Unspecified
+                        },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clickable(
+                                enabled = onAuthorClick != null,
+                                onClick = { onAuthorClick?.invoke() },
+                            ),
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))

@@ -40,6 +40,7 @@ import com.zqlq.composewan.ui.hot.viewmodel.contract.HotIntent
 import com.zqlq.composewan.ui.hot.viewmodel.contract.HotUiState
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.viewmodel.koinViewModel
+import com.zqlq.composewan.resources.feed_entry_discover
 import com.zqlq.composewan.resources.hot_section_keys
 import com.zqlq.composewan.resources.hot_section_websites
 import com.zqlq.composewan.resources.Res
@@ -58,6 +59,7 @@ fun HotScreen(
     modifier: Modifier = Modifier,
     onNavigateToWebView: (String) -> Unit = {},
     onNavigateToSearch: (String) -> Unit = {},
+    onNavigateToFeedHub: () -> Unit = {},
     viewModel: HotViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -90,6 +92,7 @@ fun HotScreen(
     HotContent(
         state = state,
         onIntent = viewModel::handleIntent,
+        onFeedHubClick = onNavigateToFeedHub,
         modifier = modifier,
     )
 }
@@ -101,6 +104,7 @@ fun HotScreen(
 private fun HotContent(
     state: HotUiState,
     onIntent: (HotIntent) -> Unit,
+    onFeedHubClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -129,6 +133,25 @@ private fun HotContent(
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
             ) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        ),
+                    onClick = onFeedHubClick,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.feed_entry_discover),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
                 SectionTitle(title = stringResource(Res.string.hot_section_keys))
 
                 Spacer(modifier = Modifier.height(12.dp))
